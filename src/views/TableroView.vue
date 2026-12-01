@@ -3,8 +3,10 @@ import { computed, onMounted, ref } from 'vue'
 import useFetchVuelos from '../composables/useFetchVuelos.js'
 import VueloCard from '../components/VueloCard.vue'
 import { claveDia, etiquetaDia } from '../utils/fecha.js'
+import { useLugaresIA } from '../composables/useLugaresIA'
 
 const { data, loading, error, retrieveVuelos } = useFetchVuelos()
+const ia = useLugaresIA()
 
 const aeropuerto = ref('AEP')
 const tipo = ref('todos')
@@ -151,6 +153,15 @@ onMounted(() => retrieveVuelos())
       >
         {{ d.label }}
       </button>
+    </div>
+
+    <div class="my-4">
+      <button @click="ia.pedir(aeropuerto)" :disabled="ia.loading.value"
+        class="rounded-lg bg-blue-600 text-white px-4 py-2">
+        {{ ia.loading.value ? 'Buscando...' : '¿A dónde viaja la gente?' }}
+      </button>
+      <p v-if="ia.error.value" class="text-red-600 mt-2">{{ ia.error.value }}</p>
+      <p v-if="ia.texto.value" class="whitespace-pre-line mt-2">{{ ia.texto.value }}</p>
     </div>
 
     <p v-if="error" role="alert" class="text-red-700 bg-red-50 border border-red-200 rounded-btn px-4 py-3 font-semibold">{{ error }}</p>

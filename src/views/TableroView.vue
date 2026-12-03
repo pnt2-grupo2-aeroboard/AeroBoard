@@ -55,6 +55,7 @@ const cambiarAeropuerto = (codigo) => {
   aeropuerto.value = codigo
   estado.value = null
   dia.value = 'todos'
+  ia.pedir(codigo)
 }
 
 const toggleEstado = (valor) => {
@@ -68,7 +69,10 @@ const limpiarFiltros = () => {
   dia.value = 'todos'
 }
 
-onMounted(() => retrieveVuelos())
+onMounted(() => {
+  retrieveVuelos()
+  ia.pedir(aeropuerto.value)
+})
 </script>
 
 <template>
@@ -155,14 +159,21 @@ onMounted(() => retrieveVuelos())
       </button>
     </div>
 
-    <div class="my-4">
-      <button @click="ia.pedir(aeropuerto)" :disabled="ia.loading.value"
-        class="rounded-lg bg-blue-600 text-white px-4 py-2">
-        {{ ia.loading.value ? 'Buscando...' : '¿A dónde viaja la gente?' }}
-      </button>
-      <p v-if="ia.error.value" class="text-red-600 mt-2">{{ ia.error.value }}</p>
-      <p v-if="ia.texto.value" class="whitespace-pre-line mt-2">{{ ia.texto.value }}</p>
-    </div>
+    <section class="bg-surface-card border-2 border-brand rounded-card p-5">
+      <p class="font-black text-brand mb-2">✈️ Destinos más concurridos del último mes</p>
+      <p v-if="ia.loading.value" class="text-text-muted animate-pulse">Buscando datos reales con IA...</p>
+      <p v-else-if="ia.error.value" class="text-red-700">{{ ia.error.value }}</p>
+      <template v-else>
+        <p class="whitespace-pre-line text-sm leading-6">{{ ia.texto.value }}</p>
+        <div v-if="ia.fuentes.value.length" class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-text-muted">Fuentes:</span>
+          <a v-for="f in ia.fuentes.value" :key="f.url" :href="f.url" target="_blank" rel="noopener"
+             class="text-xs font-semibold px-3 py-1 rounded-full border border-surface-border bg-gray-50 hover:bg-gray-100 text-brand">
+            🔗 {{ f.titulo }}
+          </a>
+        </div>
+      </template>
+    </section>
 
     <p v-if="error" role="alert" class="text-red-700 bg-red-50 border border-red-200 rounded-btn px-4 py-3 font-semibold">{{ error }}</p>
 

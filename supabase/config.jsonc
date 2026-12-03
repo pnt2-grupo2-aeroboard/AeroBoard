@@ -498,9 +498,9 @@
   "functions": {
     "lugares": {
       "enabled": true,
-      "verify_jwt": false,
+      "verify_jwt": true,
       "import_map": "./functions/lugares/deno.json",
-      "entrypoint": "./functions/lugares/index.ts"
+      "entrypoint": "./functions/lugares/index.js"
     }
   }
 }
